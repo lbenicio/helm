@@ -2,7 +2,7 @@ apiVersion: v2
 name: stremio
 description: Helm chart for Stremio server, web client, metadata worker, Torrentio addon, and torrent indexer
 type: application
-version: 0.1.6
+version: 0.1.8
 appVersion: "v4.22.6"
 keywords:
   - stremio

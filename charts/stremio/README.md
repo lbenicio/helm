@@ -1,6 +1,6 @@
 # stremio
 
-Stremio media server, web client, optional metadata worker, and optional Torrentio addon in one Helm chart.
+Stremio media server, web client, optional metadata worker, Torrentio addon, and torrent indexer in one Helm chart.
 
 ## TL;DR
 
@@ -11,7 +11,7 @@ helm install my-release lbenicio-community/stremio --version 0.1.5
 
 ## Introduction
 
-This chart deploys the [Stremio server](https://www.stremio.com/) and [Stremio Web](https://github.com/Stremio/stremio-web) client, with optional worker and Torrentio addon Deployments. The worker continuously prefetches ranked torrent metadata and stores verified torrent info dictionaries in PostgreSQL while warming Redis for fast server lookups. Torrentio can use the chart-managed Service and Ingress when enabled.
+This chart deploys the [Stremio server](https://www.stremio.com/) and [Stremio Web](https://github.com/Stremio/stremio-web) client, with optional worker, Torrentio addon, and torrent indexer Deployments. The worker continuously prefetches ranked torrent metadata and stores verified torrent info dictionaries in PostgreSQL while warming Redis for fast server lookups. Torrentio and the indexer use chart-managed Services when enabled.
 
 ## Prerequisites
 
@@ -56,6 +56,20 @@ helm install stremio lbenicio-community/stremio --version 0.1.5 --namespace defa
 | `worker.resources` | object | requests `250m`/`256Mi`, limits `1000m`/`1Gi` | Worker resource requests and limits |
 
 The worker requires PostgreSQL and Redis connection environment variables. Supply credentials using `worker.extraEnv` entries with Kubernetes `valueFrom.secretKeyRef`.
+
+### Scraper
+
+| Key | Type | Default | Description |
+|-----|------|---------|-------------|
+| `scraper.enabled` | bool | `false` | Enable the torrent indexer |
+| `scraper.image.repository` | string | `lbenicio/torrentio-scraper` | Scraper image repository |
+| `scraper.image.tag` | string | `1.0.1` | Scraper image tag |
+| `scraper.port` | int | `7000` | Health endpoint port |
+| `scraper.env` | object | `PORT`, `ENABLE_SYNC`, `ENABLE_SCHEDULING` | Scraper settings |
+| `scraper.extraEnv` | list | `[]` | Additional environment variables, including Secret references |
+| `scraper.resources` | object | requests `100m`/`256Mi`, limits `500m`/`1Gi` | Resource requests and limits |
+
+Provide `DATABASE_URI` using `scraper.extraEnv`. The indexer schema-syncs its PostgreSQL tables on startup and runs provider schedules when enabled. Its Service is cluster-internal and its singleton Deployment replaces the old pod before upgrades to avoid overlapping crawl schedules.
 
 ### Torrentio
 

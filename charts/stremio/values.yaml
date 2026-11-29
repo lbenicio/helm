@@ -184,6 +184,44 @@ client:
     pollSchedule: "@every 24h"
 
 # -----------------------------------------------------------------------------
+# Torrent database scraper
+# -----------------------------------------------------------------------------
+scraper:
+  # -- Enable the historical Torrentio indexer service
+  enabled: false
+  image:
+    repository: lbenicio/torrentio-scraper
+    tag: "1.0.1"
+    pullPolicy: IfNotPresent
+  replicaCount: 1
+  port: 7000
+  env:
+    PORT: "7000"
+    ENABLE_SYNC: "true"
+    ENABLE_SCHEDULING: "true"
+  extraEnv: []
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: 500m
+      memory: 1Gi
+  readinessProbe:
+    httpGet:
+      path: /
+      port: 7000
+    initialDelaySeconds: 15
+    periodSeconds: 10
+    timeoutSeconds: 5
+  livenessProbe:
+    httpGet:
+      path: /
+      port: 7000
+    initialDelaySeconds: 30
+    periodSeconds: 30
+    timeoutSeconds: 5
+
 # Torrentio addon
 # -----------------------------------------------------------------------------
 torrentio:
@@ -323,6 +361,10 @@ clientService:
 # -----------------------------------------------------------------------------
 torrentioService:
   # -- Service type
+  type: ClusterIP
+
+scraperService:
+  # -- Scraper Service type
   type: ClusterIP
   # -- Service annotations
   annotations: {}
