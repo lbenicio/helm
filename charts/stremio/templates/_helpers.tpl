@@ -43,6 +43,20 @@ Worker fullname.
 {{- end }}
 
 {{/*
+Torrentio fullname.
+*/}}
+{{- define "stremio.torrentio.fullname" -}}
+{{- printf "%s-torrentio" (include "stremio.fullname" .) | trunc 63 | trimSuffix "-" }}
+{{- end }}
+
+{{/*
+Scraper fullname.
+*/}}
+{{- define "stremio.scraper.fullname" -}}
+{{- printf "%s-scraper" (include "stremio.fullname" .) | trunc 63 | trimSuffix "-" }}
+{{- end }}
+
+{{/*
 Common labels.
 */}}
 {{- define "stremio.labels" -}}

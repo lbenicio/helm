@@ -184,6 +184,77 @@ client:
     pollSchedule: "@every 24h"
 
 # -----------------------------------------------------------------------------
+# Torrentio addon
+# -----------------------------------------------------------------------------
+torrentio:
+  # -- Enable the Torrentio Stremio addon
+  enabled: false
+
+  image:
+    # -- Torrentio image repository
+    repository: lbenicio/torrentio
+    # -- Torrentio image tag
+    tag: "0.1.0"
+    # -- Image pull policy
+    pullPolicy: IfNotPresent
+
+  # -- Number of addon replicas
+  replicaCount: 1
+
+  # -- HTTP port
+  port: 7000
+
+  # -- Environment variables
+  env:
+    HOST: "0.0.0.0"
+    PORT: "7000"
+
+  # -- Additional environment variables, including Secret references
+  extraEnv: []
+  # - name: DATABASE_URI
+  #   valueFrom:
+  #     secretKeyRef:
+  #       name: postgres-app
+  #       key: uri
+
+  # -- Resource requests and limits
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: 1000m
+      memory: 1Gi
+
+  # -- Probes
+  startupProbe: {}
+  readinessProbe:
+    httpGet:
+      path: /manifest.json
+      port: 7000
+    initialDelaySeconds: 10
+    periodSeconds: 10
+    timeoutSeconds: 5
+  livenessProbe:
+    httpGet:
+      path: /manifest.json
+      port: 7000
+    initialDelaySeconds: 30
+    periodSeconds: 30
+    timeoutSeconds: 5
+
+  # -- Extra volumes and mounts
+  extraVolumes: []
+  extraVolumeMounts: []
+
+  # -- Keel auto-update annotations
+  keel:
+    enabled: false
+    policy: minor
+    trigger: poll
+    pollSchedule: "@every 24h"
+
+# -----------------------------------------------------------------------------
 # Shared settings
 # -----------------------------------------------------------------------------
 # -- Override the name of the chart
@@ -248,6 +319,15 @@ clientService:
   annotations: {}
 
 # -----------------------------------------------------------------------------
+# Torrentio Service
+# -----------------------------------------------------------------------------
+torrentioService:
+  # -- Service type
+  type: ClusterIP
+  # -- Service annotations
+  annotations: {}
+
+# -----------------------------------------------------------------------------
 # Ingress configuration
 # -----------------------------------------------------------------------------
 ingress:
@@ -263,7 +343,7 @@ ingress:
       paths:
         - path: /
           pathType: Prefix
-          # -- Ingress backend (`client` or `server`; defaults to `client`)
+          # -- Ingress backend (`client`, `server`, or `torrentio`; defaults to `client`)
           service: client
   # -- Ingress TLS configuration
   tls: []

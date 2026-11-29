@@ -37,8 +37,15 @@ spec:
                 name: {{ include "stremio.client.fullname" $ }}
                 port:
                   number: {{ $.Values.client.port }}
+                {{- else if eq $service "torrentio" }}
+                {{- if not $.Values.torrentio.enabled }}
+                {{- fail "ingress path references torrentio while torrentio.enabled is false" }}
+                {{- end }}
+                name: {{ include "stremio.torrentio.fullname" $ }}
+                port:
+                  number: {{ $.Values.torrentio.port }}
                 {{- else }}
-                {{- fail (printf "unsupported ingress service %q; expected client or server" $service) }}
+                {{- fail (printf "unsupported ingress service %q; expected client, server, or torrentio" $service) }}
                 {{- end }}
         {{- end }}
   {{- end }}

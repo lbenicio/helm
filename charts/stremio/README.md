@@ -1,17 +1,17 @@
 # stremio
 
-Stremio media server, web client, and optional metadata worker in one Helm chart.
+Stremio media server, web client, optional metadata worker, and optional Torrentio addon in one Helm chart.
 
 ## TL;DR
 
 ```bash
 helm repo add lbenicio-community https://helm.lbenicio.dev/
-helm install my-release lbenicio-community/stremio --version 0.1.4
+helm install my-release lbenicio-community/stremio --version 0.1.5
 ```
 
 ## Introduction
 
-This chart deploys the [Stremio server](https://www.stremio.com/) and [Stremio Web](https://github.com/Stremio/stremio-web) client, with an optional worker that continuously prefetches ranked torrent metadata. Each component runs in its own Deployment. The worker stores verified torrent info dictionaries in PostgreSQL and warms Redis for fast server lookups.
+This chart deploys the [Stremio server](https://www.stremio.com/) and [Stremio Web](https://github.com/Stremio/stremio-web) client, with optional worker and Torrentio addon Deployments. The worker continuously prefetches ranked torrent metadata and stores verified torrent info dictionaries in PostgreSQL while warming Redis for fast server lookups. Torrentio can use the chart-managed Service and Ingress when enabled.
 
 ## Prerequisites
 
@@ -21,7 +21,7 @@ This chart deploys the [Stremio server](https://www.stremio.com/) and [Stremio W
 ## Installing the Chart
 
 ```bash
-helm install stremio lbenicio-community/stremio --version 0.1.4 --namespace default
+helm install stremio lbenicio-community/stremio --version 0.1.5 --namespace default
 ```
 
 ## Parameters
@@ -57,6 +57,20 @@ helm install stremio lbenicio-community/stremio --version 0.1.4 --namespace defa
 
 The worker requires PostgreSQL and Redis connection environment variables. Supply credentials using `worker.extraEnv` entries with Kubernetes `valueFrom.secretKeyRef`.
 
+### Torrentio
+
+| Key | Type | Default | Description |
+|-----|------|---------|-------------|
+| `torrentio.enabled` | bool | `false` | Enable the Torrentio addon |
+| `torrentio.image.repository` | string | `lbenicio/torrentio` | Addon image repository |
+| `torrentio.image.tag` | string | `0.1.0` | Addon image tag |
+| `torrentio.port` | int | `7000` | HTTP port |
+| `torrentio.env` | object | `{HOST: "0.0.0.0", PORT: "7000"}` | Environment variables |
+| `torrentio.extraEnv` | list | `[]` | Additional environment variables, including Secret references |
+| `torrentio.resources` | object | requests `100m`/`256Mi`, limits `1000m`/`1Gi` | Addon resource requests and limits |
+
+Torrentio requires `DATABASE_URI`. Configure it with `torrentio.extraEnv`; `REDIS_URL` is optional. A `torrentio` ingress path is valid only when `torrentio.enabled` is true.
+
 ### Client
 
 | Key | Type | Default | Description |
@@ -75,7 +89,7 @@ The worker requires PostgreSQL and Redis connection environment variables. Suppl
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
 | `hostAliases` | list | `[{hostnames:[server.stremio.lan],ip:127.0.0.1}]` | /etc/hosts entries |
-| `ingress.enabled` | bool | `false` | Enable ingress for client and server |
+| `ingress.enabled` | bool | `false` | Enable ingress for client, server, and Torrentio |
 | `ingress.className` | string | `""` | Ingress class |
 | `ingress.hosts` | list | `[stremio.local]` | Host rules |
 | `podAnnotations` | object | `{prometheus.io/scrape: "true"}` | Pod annotations |
@@ -84,7 +98,7 @@ The worker requires PostgreSQL and Redis connection environment variables. Suppl
 
 ## Ingress with TLS
 
-Set `service: server` on a path to route it to the Stremio server HTTP API. Paths default to the client service.
+Set `service: server` on a path to route it to the Stremio server HTTP API. Paths default to the client service; set `service: torrentio` to route to the addon.
 
 ```yaml
 ingress:
@@ -103,11 +117,17 @@ ingress:
         - path: /
           pathType: Prefix
           service: server
+    - host: torrentio.lan
+      paths:
+        - path: /
+          pathType: Prefix
+          service: torrentio
   tls:
     - secretName: stremio-tls
       hosts:
         - stremio.lan
         - server.stremio.lan
+        - torrentio.lan
 ```
 
 ## License

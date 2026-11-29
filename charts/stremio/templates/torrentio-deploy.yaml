@@ -1,0 +1,98 @@
+{{- if .Values.torrentio.enabled }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "stremio.torrentio.fullname" . }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "stremio.labels" . | nindent 4 }}
+    app.kubernetes.io/component: torrentio
+  {{- if .Values.torrentio.keel.enabled }}
+  annotations:
+    {{- include "stremio.keelAnnotations" .Values.torrentio | nindent 4 }}
+  {{- end }}
+spec:
+  replicas: {{ .Values.torrentio.replicaCount }}
+  selector:
+    matchLabels:
+      {{- include "stremio.selectorLabels" . | nindent 6 }}
+      app.kubernetes.io/component: torrentio
+  template:
+    metadata:
+      labels:
+        {{- include "stremio.selectorLabels" . | nindent 8 }}
+        app.kubernetes.io/component: torrentio
+        {{- with .Values.podLabels }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+      {{- with .Values.podAnnotations }}
+      annotations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+    spec:
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      serviceAccountName: {{ include "stremio.serviceAccountName" . }}
+      {{- with .Values.podSecurityContext }}
+      securityContext:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      containers:
+        - name: torrentio
+          image: "{{ .Values.torrentio.image.repository }}:{{ .Values.torrentio.image.tag }}"
+          imagePullPolicy: {{ .Values.torrentio.image.pullPolicy }}
+          {{- with .Values.containerSecurityContext }}
+          securityContext:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          ports:
+            - name: http
+              containerPort: {{ .Values.torrentio.port }}
+              protocol: TCP
+          {{- if or .Values.torrentio.env .Values.torrentio.extraEnv }}
+          env:
+            {{- range $key, $value := .Values.torrentio.env }}
+            - name: {{ $key }}
+              value: {{ $value | quote }}
+            {{- end }}
+            {{- with .Values.torrentio.extraEnv }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+          {{- end }}
+          resources:
+            {{- toYaml .Values.torrentio.resources | nindent 12 }}
+          {{- with .Values.torrentio.startupProbe }}
+          startupProbe:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- with .Values.torrentio.readinessProbe }}
+          readinessProbe:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- with .Values.torrentio.livenessProbe }}
+          livenessProbe:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- with .Values.torrentio.extraVolumeMounts }}
+          volumeMounts:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+      {{- with .Values.torrentio.extraVolumes }}
+      volumes:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+{{- end }}

@@ -1,0 +1,24 @@
+{{- if .Values.torrentio.enabled }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "stremio.torrentio.fullname" . }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "stremio.labels" . | nindent 4 }}
+    app.kubernetes.io/component: torrentio
+  {{- with .Values.torrentioService.annotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  type: {{ .Values.torrentioService.type }}
+  ports:
+    - name: http
+      port: {{ .Values.torrentio.port }}
+      targetPort: http
+      protocol: TCP
+  selector:
+    {{- include "stremio.selectorLabels" . | nindent 4 }}
+    app.kubernetes.io/component: torrentio
+{{- end }}
