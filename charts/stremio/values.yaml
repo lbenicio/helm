@@ -191,7 +191,7 @@ scraper:
   enabled: false
   image:
     repository: lbenicio/torrentio-scraper
-    tag: "1.0.1"
+    tag: "1.0.4"
     pullPolicy: IfNotPresent
   replicaCount: 1
   port: 7000
