@@ -100,6 +100,8 @@ Charts are packaged into a standard Helm repository and deployed to Cloudflare W
 
 Configure the repository secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` for GitHub Actions. The deployment uses the custom domain configured in [wrangler.toml](./wrangler.toml).
 
+For Cloudflare Workers Builds, set the production **Build command** to `bash scripts/build-cloudflare-assets.sh` and the **Deploy command** to `npx wrangler deploy --config wrangler.toml`. The build script downloads Helm v4.3.2, verifies its SHA-256 checksum, and runs `make package` to generate the ignored `public/` assets directory before Wrangler deploys. Set the Worker root directory to `/`. Workers Builds uses its dashboard build settings; it does not run custom build commands declared in `wrangler.toml`.
+
 ## Contributing
 
 Pull requests are welcome. Please ensure:
