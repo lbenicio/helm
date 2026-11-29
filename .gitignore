@@ -43,3 +43,6 @@ Temporary Items
 
 # Generated test coverage reports
 /coverage/
+
+# Helm chart output
+public/
