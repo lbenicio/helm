@@ -8,3 +8,17 @@ routes = [{ pattern = "helm.lbenicio.dev", custom_domain = true }]
 directory = "./public"
 not_found_handling = "404-page"
 html_handling = "auto-trailing-slash"
+
+[observability]
+enabled = true
+
+[observability.logs]
+enabled = true
+head_sampling_rate = 1
+invocation_logs = true
+persist = true
+
+[observability.traces]
+enabled = false
+head_sampling_rate = 0.1
+persist = true
