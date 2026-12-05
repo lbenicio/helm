@@ -64,7 +64,7 @@ preview: build ## Preview the packaged chart repository locally
 	$(WRANGLER) dev --config wrangler.toml
 
 deploy: build ## Deploy the packaged Helm repository to Cloudflare
-	$(WRANGLER) deploy --config wrangler.toml
+	bash scripts/deploy.sh
 
 migrate: ## Helm chart repositories do not use database migrations
 	@echo 'No database migrations are defined for $(APP).'
