@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Expose lightweight `/health`, `/health/ping`, and `/health/version` endpoints.
+- Keep the version endpoint synchronized when preparing semantic releases.
+
 ### Fixed
 
 - Generate the ignored `public/` asset directory in Cloudflare Workers Builds before deployment, using a checksum-verified Helm release.
