@@ -8,7 +8,7 @@ server:
     # -- Server image repository
     repository: stremio/server
     # -- Server image tag
-    tag: "v4.22.6"
+    tag: "v4.23.0"
     # -- Server image pull policy
     pullPolicy: IfNotPresent
 
