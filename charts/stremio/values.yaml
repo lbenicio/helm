@@ -126,7 +126,7 @@ client:
     # -- Client image repository
     repository: lbenicio/stremio-web
     # -- Client image tag
-    tag: "5.2.0"
+    tag: "5.2.1"
     # -- Client image pull policy
     pullPolicy: IfNotPresent
 
